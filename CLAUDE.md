@@ -107,8 +107,8 @@ del titular (nombre, NIF/NIT y dirección).
 - Idiomas: español (por defecto) e inglés, con `next-intl` y rutas con prefijo (`/en/...`).
 - Validación de formularios y entradas del servidor con `zod`.
 - Iconos con `lucide-react` (aprobado). Voucher en PDF con `@react-pdf/renderer` y `qrcode`
-  (aprobados). Fuentes con `next/font/google`: Geist (texto) y
-  Fraunces (títulos).
+  (aprobados). Excel con `write-excel-file` (aprobado el 2026-11-03). Fuentes con
+  `next/font/google`: Geist (texto) y Fraunces (títulos).
 
 Particularidades de Next.js 16 (lee `AGENTS.md` y la documentación en
 `node_modules/next/dist/docs/` antes de escribir código):
@@ -235,7 +235,13 @@ Panel de administración (`/admin`):
 - `/admin/reservas`: listado (más recientes primero), filtro por estado, botón "Crear
   reserva", cambiar estado (`Pendiente`, `Confirmada`, `Cancelada`), registrar pagos y
   borrar. Ver "Reservas y voucher".
-  - Listado con búsqueda por localizador, nombre o correo y 25 por página.
+  - Listado con búsqueda por localizador, nombre o correo y 25 por página. Filtros en
+    `src/lib/admin/booking-filters.ts`.
+  - Botón «Descargar Excel» (pedido el 2026-11-03): `/admin/reservas/exportar` descarga un
+    `.xlsx` con las reservas que coinciden con el filtro y la búsqueda actuales (todas las
+    páginas). Columnas en `src/lib/admin/bookings-export.ts`; **incluye el PIN** (decisión de
+    Sebastián: solo lo descargan administradores). Fechas de estancia como fechas de Excel y
+    creación/confirmación en hora de Colombia.
   - `/admin/reservas/nueva` y `/admin/reservas/[id]`: el panel edita datos del huésped,
     fechas, apartamento, estado, idioma, total y condiciones de pago. Si cambia el
     apartamento se copian su nombre y su ciudad.

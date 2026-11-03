@@ -1,4 +1,4 @@
-import { Plus } from "lucide-react";
+import { FileSpreadsheet, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Notice } from "@/components/admin/form-status";
@@ -8,6 +8,7 @@ import { buttonClasses } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { EmptyState } from "@/components/ui/empty-state";
 import { inputClasses } from "@/components/ui/form";
+import { applyBookingFilters, bookingFiltersQuery, parseBookingFilters } from "@/lib/admin/booking-filters";
 import { BOOKING_STATUSES } from "@/lib/admin/booking-schema";
 import { formatDate, formatDateTime, formatEuros, toCents } from "@/lib/admin/format";
 import { requireAdmin } from "@/lib/auth/admin";
@@ -19,47 +20,31 @@ export const instant = false;
 
 const PAGE_SIZE = 25;
 
-type Status = (typeof BOOKING_STATUSES)[number];
-
-// Texto de búsqueda seguro para el filtro "or" de PostgREST (sin comas ni paréntesis).
-function cleanQuery(value: unknown) {
-  return typeof value === "string" ? value.replace(/[^\p{L}\p{N}@.\-_ ]/gu, "").trim().slice(0, 80) : "";
-}
-
 export default async function AdminBookingsPage({ searchParams }: PageProps<"/admin/reservas">) {
   const { supabase } = await requireAdmin();
   const params = await searchParams;
-  const status = BOOKING_STATUSES.includes(params.estado as Status) ? (params.estado as Status) : null;
-  const query = cleanQuery(params.q);
+  const filters = parseBookingFilters(params);
+  const { status, query } = filters;
   const page = Math.max(1, Number.parseInt(String(params.pagina ?? "1"), 10) || 1);
 
-  let request = supabase
-    .from("bookings")
-    .select(
-      "id, booking_code, status, source, user_name, user_email, check_in, check_out, guests, apartment_name, city_name, total_amount, created_at, booking_payments(amount)",
-      { count: "exact" },
-    )
+  const request = applyBookingFilters(
+    supabase
+      .from("bookings")
+      .select(
+        "id, booking_code, status, source, user_name, user_email, check_in, check_out, guests, apartment_name, city_name, total_amount, created_at, booking_payments(amount)",
+        { count: "exact" },
+      ),
+    filters,
+  )
     .order("created_at", { ascending: false })
     .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
-  if (status) request = request.eq("status", status);
-  if (query) {
-    request = request.or(
-      `booking_code.ilike.%${query}%,user_name.ilike.%${query}%,user_email.ilike.%${query}%`,
-    );
-  }
 
   const { data: bookings, count, error } = await request;
   if (error) throw new Error(`No se pudieron leer las reservas: ${error.message}`);
   const totalPages = Math.max(1, Math.ceil((count ?? 0) / PAGE_SIZE));
 
-  const pageHref = (target: number) => {
-    const search = new URLSearchParams();
-    if (status) search.set("estado", status);
-    if (query) search.set("q", query);
-    if (target > 1) search.set("pagina", String(target));
-    const text = search.toString();
-    return `/admin/reservas${text ? `?${text}` : ""}`;
-  };
+  const pageHref = (target: number) =>
+    `/admin/reservas${bookingFiltersQuery(filters, target > 1 ? { pagina: String(target) } : {})}`;
 
   return (
     <main className="flex-1 py-10">
@@ -67,10 +52,21 @@ export default async function AdminBookingsPage({ searchParams }: PageProps<"/ad
         <AdminPageHeader
           title="Reservas"
           actions={
-            <Link href="/admin/reservas/nueva" className={buttonClasses()}>
-              <Plus aria-hidden="true" className="size-4" />
-              Crear reserva
-            </Link>
+            <div className="flex flex-wrap gap-2">
+              {/* Descarga con los mismos filtros que el listado (todas las páginas). */}
+              <a
+                href={`/admin/reservas/exportar${bookingFiltersQuery(filters)}`}
+                download
+                className={buttonClasses({ variant: "secondary" })}
+              >
+                <FileSpreadsheet aria-hidden="true" className="size-4" />
+                Descargar Excel
+              </a>
+              <Link href="/admin/reservas/nueva" className={buttonClasses()}>
+                <Plus aria-hidden="true" className="size-4" />
+                Crear reserva
+              </Link>
+            </div>
           }
         />
         {params.borrada && <Notice>Reserva borrada.</Notice>}
