@@ -186,6 +186,15 @@ function BookingForm({
         />
       </Field>
 
+      <Field
+        id="booking-companions"
+        label={t("companions")}
+        hint={t("companionsHint")}
+        error={errorText("companions")}
+      >
+        <textarea {...inputProps("companions")} rows={2} defaultValue={values.companions} className={inputClasses} />
+      </Field>
+
       <Field id="booking-user_email" label={t("email")} error={errorText("user_email")}>
         <input
           {...inputProps("user_email")}

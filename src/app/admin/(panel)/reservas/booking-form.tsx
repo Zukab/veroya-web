@@ -189,7 +189,12 @@ export function BookingForm({
 
       <FormSection title="Huésped">
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field id="booking-user_name" label="Nombre y apellidos" error={errors.user_name}>
+          <Field
+            id="booking-user_name"
+            label="Titular (nombre y apellidos)"
+            error={errors.user_name}
+            className="sm:col-span-2"
+          >
             <input
               id="booking-user_name"
               name="user_name"
@@ -204,7 +209,7 @@ export function BookingForm({
             label="Acompañantes (opcional)"
             error={errors.companions}
             hint="Nombre y apellidos del resto de huéspedes, uno por línea. Salen en el voucher debajo del titular."
-            className="order-last sm:col-span-2"
+            className="sm:col-span-2"
           >
             <textarea
               id="booking-companions"

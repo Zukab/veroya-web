@@ -29,4 +29,5 @@ export const PUBLIC_BOOKING_TEXT_FIELDS = [
   "check_in",
   "check_out",
   "message",
+  "companions",
 ] as const;

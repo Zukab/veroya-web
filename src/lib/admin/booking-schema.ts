@@ -1,6 +1,6 @@
 import { z } from "zod";
 import messages from "../../../messages/es.json";
-import { type BookingFieldError, guestFields } from "@/lib/bookings/schema";
+import { type BookingFieldError, MAX_COMPANIONS, guestFields } from "@/lib/bookings/schema";
 import type { Database } from "@/types/database";
 
 // Validación de reservas y pagos del panel. Reutiliza los campos del huésped del
@@ -40,8 +40,6 @@ const euros = (options: { positive: boolean }) =>
     .regex(/^\d{1,8}([.,]\d{1,2})?$/, { error: "Importe en euros, con 2 decimales como máximo." })
     .transform((value) => Number(value.replace(",", ".")))
     .refine((value) => !options.positive || value > 0, { error: "Debe ser mayor que 0." });
-
-export const MAX_COMPANIONS = 20;
 
 export const adminBookingSchema = z.object({
   ...guestFields,

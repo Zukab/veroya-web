@@ -198,6 +198,19 @@ function RequestFormInner({
               className={inputClasses}
             />
           </Field>
+          <Field
+            id="request-companions"
+            label={t("companions")}
+            hint={t("companionsHint")}
+            error={errorText("companions")}
+          >
+            <textarea
+              {...inputProps("companions")}
+              rows={2}
+              defaultValue={values.companions}
+              className={inputClasses}
+            />
+          </Field>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field id="request-user_email" label={t("email")} error={errorText("user_email")}>
               <input

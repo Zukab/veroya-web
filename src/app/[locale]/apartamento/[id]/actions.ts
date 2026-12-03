@@ -70,6 +70,7 @@ export async function createBookingRequest(
     check_in: input.check_in,
     check_out: input.check_out,
     message: input.message,
+    companions: input.companions,
     locale: input.locale,
     apartment_id: apartment.id,
     apartment_name: apartment.name,

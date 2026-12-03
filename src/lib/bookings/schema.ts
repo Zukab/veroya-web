@@ -19,6 +19,7 @@ export const BOOKING_ERROR_KEYS = [
   "apartmentNotFound",
   "cityNotFound",
   "privacyRequired",
+  "tooManyCompanions",
   "rateLimited",
   "unexpected",
 ] as const;
@@ -34,6 +35,8 @@ const requiredText = (max: number) =>
   z.string().trim().min(1, { error: "required" }).max(max, { error: "tooLong" });
 
 // Datos del huésped, comunes al formulario público y al panel.
+export const MAX_COMPANIONS = 20;
+
 export const guestFields = {
   user_name: requiredText(120),
   user_email: z
@@ -66,6 +69,18 @@ export const guestFields = {
     .trim()
     .max(2000, { error: "tooLong" })
     .transform((value) => value || null),
+  // Acompañantes: un nombre por línea, opcional (se ignoran las líneas vacías).
+  companions: z
+    .string()
+    .default("")
+    .transform((value) =>
+      value
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter(Boolean),
+    )
+    .refine((names) => names.length <= MAX_COMPANIONS, { error: "tooManyCompanions" })
+    .refine((names) => names.every((name) => name.length <= 120), { error: "tooLong" }),
 };
 
 // Casilla de la política de privacidad (autorización expresa; ver /privacidad).

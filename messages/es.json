@@ -111,6 +111,8 @@
     "checkOut": "Salida",
     "guests": "Huéspedes",
     "name": "Nombre y apellidos",
+    "companions": "Acompañantes (opcional)",
+    "companionsHint": "Nombre y apellidos del resto de huéspedes, uno por línea.",
     "email": "Correo electrónico",
     "phone": "Teléfono",
     "country": "País",
@@ -148,7 +150,8 @@
     "rateLimited": "Has enviado demasiadas solicitudes. Inténtalo de nuevo más tarde.",
     "unexpected": "No hemos podido enviar la solicitud. Inténtalo de nuevo en unos minutos.",
     "cityNotFound": "Elige una ciudad de la lista.",
-    "privacyRequired": "Para enviar la solicitud tienes que aceptar la política de privacidad."
+    "privacyRequired": "Para enviar la solicitud tienes que aceptar la política de privacidad.",
+    "tooManyCompanions": "Como máximo 20 acompañantes."
   },
   "Home": {
     "checkBooking": "¿Ya tienes una solicitud? Consulta tu reserva",
@@ -404,6 +407,8 @@
     "checkOut": "Salida",
     "guests": "Huéspedes",
     "name": "Nombre completo",
+    "companions": "Acompañantes (opcional)",
+    "companionsHint": "Nombre y apellidos del resto de huéspedes, uno por línea.",
     "email": "Correo electrónico",
     "phone": "WhatsApp / Teléfono",
     "country": "País de residencia",

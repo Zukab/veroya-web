@@ -111,6 +111,8 @@
     "checkOut": "Check-out",
     "guests": "Guests",
     "name": "Full name",
+    "companions": "Other guests (optional)",
+    "companionsHint": "Full names of the other guests, one per line.",
     "email": "Email",
     "phone": "Phone",
     "country": "Country",
@@ -148,7 +150,8 @@
     "rateLimited": "You've sent too many requests. Please try again later.",
     "unexpected": "We couldn't send your request. Please try again in a few minutes.",
     "cityNotFound": "Choose a city from the list.",
-    "privacyRequired": "To send the request you must accept the privacy policy."
+    "privacyRequired": "To send the request you must accept the privacy policy.",
+    "tooManyCompanions": "20 other guests at most."
   },
   "Home": {
     "checkBooking": "Already sent a request? Check your booking",
@@ -404,6 +407,8 @@
     "checkOut": "Check-out",
     "guests": "Guests",
     "name": "Full name",
+    "companions": "Other guests (optional)",
+    "companionsHint": "Full names of the other guests, one per line.",
     "email": "Email",
     "phone": "WhatsApp / Phone",
     "country": "Country of residence",
