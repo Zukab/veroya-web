@@ -43,17 +43,9 @@ export async function renderVoucherPdf(data: VoucherData) {
   return renderToBuffer(VoucherDocument({ data, qrDataUrl, siteHost, mapTiles }));
 }
 
-export function voucherFileName(code: string) {
-  return `voucher-${code}.pdf`;
-}
-
 // Comprobante de pago en PDF (solo si hay pagos registrados).
 export async function renderReceiptPdf(data: VoucherData) {
   const siteHost = new URL(siteUrl()).host;
   // ReceiptDocument no usa hooks: se llama directamente para obtener el <Document>.
   return renderToBuffer(ReceiptDocument({ data, siteHost }));
-}
-
-export function receiptFileName(code: string, locale: "es" | "en") {
-  return `${locale === "en" ? "payment-receipt" : "comprobante-pago"}-${code}.pdf`;
 }

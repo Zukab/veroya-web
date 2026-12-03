@@ -1,7 +1,8 @@
 import { requireAdmin } from "@/lib/auth/admin";
 import { loadVoucherData } from "@/lib/voucher/data";
 import { pdfResponse, textResponse } from "@/lib/voucher/pdf-response";
-import { receiptFileName, renderReceiptPdf } from "@/lib/voucher/render";
+import { receiptFileName } from "@/lib/voucher/file-names";
+import { renderReceiptPdf } from "@/lib/voucher/render";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -15,5 +16,5 @@ export async function GET(_request: Request, { params }: RouteContext<"/admin/re
   if (!data) return textResponse("Reserva no encontrada.", 404);
   if (data.payments.length === 0) return textResponse("La reserva no tiene pagos registrados.", 409);
 
-  return pdfResponse(await renderReceiptPdf(data), receiptFileName(data.code, data.locale));
+  return pdfResponse(await renderReceiptPdf(data), receiptFileName(data.code, data.guest.fullName, data.locale));
 }

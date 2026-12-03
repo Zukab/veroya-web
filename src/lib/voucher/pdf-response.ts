@@ -1,11 +1,12 @@
 import "server-only";
+import { attachmentDisposition } from "./file-names";
 
 // Respuestas de las descargas de PDF (voucher y comprobante).
 export function pdfResponse(pdf: Uint8Array, fileName: string) {
   return new Response(new Uint8Array(pdf), {
     headers: {
       "Content-Type": "application/pdf",
-      "Content-Disposition": `attachment; filename="${fileName}"`,
+      "Content-Disposition": attachmentDisposition(fileName),
       "Cache-Control": "private, no-store",
       "X-Robots-Tag": "noindex",
     },

@@ -1,7 +1,8 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { loadVoucherData } from "@/lib/voucher/data";
-import { renderVoucherPdf, voucherFileName } from "@/lib/voucher/render";
+import { voucherFileName } from "@/lib/voucher/file-names";
+import { renderVoucherPdf } from "@/lib/voucher/render";
 import { confirmationEmail } from "./confirmation-template";
 import { sendEmail } from "./resend";
 import { type EmailResult, emailErrorResult } from "./result";
@@ -29,7 +30,7 @@ export async function sendConfirmationEmail(bookingId: string): Promise<EmailRes
       text,
       // Las respuestas del huésped llegan al correo de la agencia.
       replyTo: data.settings.email,
-      attachments: [{ filename: voucherFileName(data.code), content: pdf }],
+      attachments: [{ filename: voucherFileName(data.code, data.guest.fullName), content: pdf }],
     });
 
     // Columna que solo escribe el servidor (los administradores no tienen permiso).
