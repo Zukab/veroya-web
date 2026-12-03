@@ -107,8 +107,12 @@ del titular (nombre, NIF/NIT y dirección).
 - Idiomas: español (por defecto) e inglés, con `next-intl` y rutas con prefijo (`/en/...`).
 - Validación de formularios y entradas del servidor con `zod`.
 - Iconos con `lucide-react` (aprobado). Voucher en PDF con `@react-pdf/renderer` y `qrcode`
-  (aprobados). Excel con `write-excel-file` (aprobado el 2026-11-03). Fuentes con
-  `next/font/google`: Geist (texto) y Fraunces (títulos).
+  (aprobados). Excel con `write-excel-file` (aprobado el 2026-11-03) y ZIP con `fflate`
+  (aprobado el 2026-12-02). Fuentes con `next/font/google`: Geist (texto) y Fraunces
+  (títulos).
+- Next.js 16.4.6 (2026-12-02): la 16.4.0 y la 16.4.4 tenían avisos de seguridad y el propio
+  `next build` se detiene con `SecurityFatalError` si la versión instalada tiene uno.
+  Mantener Next en la última versión de parche.
 
 Particularidades de Next.js 16 (lee `AGENTS.md` y la documentación en
 `node_modules/next/dist/docs/` antes de escribir código):
@@ -200,8 +204,9 @@ Parte pública:
   botón «Mi reserva» de la cabecera (en móvil solo el icono; texto en el menú) y un enlace
   bajo el buscador del inicio (pedido por el cliente el 2026-10-15). Sigue pidiendo el PIN.
 
-Formulario de reserva: nombre, correo, teléfono, país, número de huéspedes, fecha de entrada,
-fecha de salida y mensaje opcional. Al guardar, genera un localizador `ENA-XXXXX`
+Formulario de reserva: nombre, acompañantes (opcional, uno por línea; añadido el 2026-12-02
+también en `/solicitud`, porque el cliente registra así a los huéspedes de WhatsApp), correo,
+teléfono, país, número de huéspedes, fecha de entrada, fecha de salida y mensaje opcional. Al guardar, genera un localizador `ENA-XXXXX`
 (5 caracteres A-Z0-9; la base de datos exige el prefijo `ENA-`, que sustituyó a `VRY-` de
 la marca anterior) y un PIN de 4 dígitos, queda en estado `Pendiente` y se le muestran
 al usuario el código y el PIN. Además:
@@ -300,8 +305,9 @@ Reglas aprobadas por el cliente (2026-10-13; la 3 cambió el 2026-10-16).
    - Entrada y salida con sus horas, noches y número de huéspedes.
    - Titular con el **nombre completo** (pedido por el cliente el 2026-10-14; antes iba
      abreviado) y, si los hay, **acompañantes** (`bookings.companions`, pedido el
-     2026-10-18): nombres del resto de huéspedes, que el equipo escribe en el panel (uno por
-     línea, máximo 20) y salen en el voucher y en la verificación. Sin documentos de
+     2026-10-18): nombres del resto de huéspedes, uno por línea y máximo 20, que se escriben
+     en el panel (debajo del titular) o en los formularios públicos, y salen en el voucher
+     y en la verificación. Sin documentos de
      identidad. Con acompañantes no se muestra la nota del documento al llegar (para que
      quepa en una A4; las normas ya lo piden). Probado con 6 nombres largos.
    - Pago: total y "Pagado", "Pendiente de pago" o "Pago al llegar".
@@ -315,6 +321,13 @@ Reglas aprobadas por el cliente (2026-10-13; la 3 cambió el 2026-10-16).
      fuentes TTF de `fonts/`, incluidas en el despliegue con `outputFileTracingIncludes`
      de `next.config.ts`) y `guest-name.ts` (nombre de pila para los correos).
    - Descarga: `/admin/reservas/[id]/voucher` (solo reservas confirmadas).
+   - Nombres de archivo con localizador y titular (pedido el 2026-12-02):
+     `Voucher ENA-XXXXX - Nombre Apellidos.pdf` y `Comprobante de pago ENA-XXXXX - ….pdf`
+     (`src/lib/voucher/file-names.ts`, cabecera con `filename*` en UTF-8 por los acentos).
+   - **En lote** (pedido el 2026-12-02): casillas en las reservas confirmadas del listado y
+     botón «Descargar vouchers (ZIP)» (`bulk-vouchers.tsx`, ruta `/admin/reservas/vouchers`).
+     Un PDF por reserva en un ZIP sin recomprimir (`fflate`), máximo 30 por descarga
+     (`MAX_BULK_VOUCHERS`), de 3 en 3; las teselas del mapa se reutilizan en memoria.
    - Marca de agua en desarrollo (`NODE_ENV` distinto de `production`) y en reservas con
      correo `@example.com`.
    - Para moverlo a Cloudflare habría que revisar la lectura de fuentes del disco y la

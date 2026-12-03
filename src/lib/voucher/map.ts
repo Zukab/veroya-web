@@ -12,19 +12,35 @@ export const MAP_SCALE = 0.5;
 
 export type PdfMapTile = { data: Buffer; left: number; top: number };
 
+// Teselas ya descargadas en esta instancia del servidor: en la descarga de vouchers
+// en lote muchas reservas son del mismo apartamento (las normas de OpenStreetMap
+// piden no repetir descargas). Se vacía al llenarse.
+const MAX_CACHED_TILES = 300;
+const tileCache = new Map<string, Promise<Buffer>>();
+
+function fetchTile(url: string) {
+  const cached = tileCache.get(url);
+  if (cached) return cached;
+  if (tileCache.size >= MAX_CACHED_TILES) tileCache.clear();
+  const request = fetch(url, {
+    headers: { "User-Agent": OSM_USER_AGENT },
+    signal: AbortSignal.timeout(5000),
+    cache: "no-store",
+  }).then(async (response) => {
+    if (!response.ok) throw new Error(`tesela ${response.status}`);
+    return Buffer.from(await response.arrayBuffer());
+  });
+  tileCache.set(url, request);
+  // Un fallo no se guarda: el siguiente voucher lo reintenta.
+  request.catch(() => tileCache.delete(url));
+  return request;
+}
+
 export async function loadMapTiles(coordinates: Coordinates): Promise<PdfMapTile[] | null> {
   const tiles = mapTiles(coordinates, MAP_PIXELS.width, MAP_PIXELS.height);
   try {
     return await Promise.all(
-      tiles.map(async (tile) => {
-        const response = await fetch(tile.url, {
-          headers: { "User-Agent": OSM_USER_AGENT },
-          signal: AbortSignal.timeout(5000),
-          cache: "no-store",
-        });
-        if (!response.ok) throw new Error(`tesela ${response.status}`);
-        return { data: Buffer.from(await response.arrayBuffer()), left: tile.left, top: tile.top };
-      }),
+      tiles.map(async (tile) => ({ data: await fetchTile(tile.url), left: tile.left, top: tile.top })),
     );
   } catch (error) {
     console.error("Voucher: no se pudo cargar el mapa", error);

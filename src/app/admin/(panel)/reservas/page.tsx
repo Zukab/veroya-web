@@ -12,6 +12,7 @@ import { applyBookingFilters, bookingFiltersQuery, parseBookingFilters } from "@
 import { BOOKING_STATUSES } from "@/lib/admin/booking-schema";
 import { formatDate, formatDateTime, formatEuros, toCents } from "@/lib/admin/format";
 import { requireAdmin } from "@/lib/auth/admin";
+import { BulkVouchers } from "./bulk-vouchers";
 
 export const metadata: Metadata = { title: "Reservas" };
 
@@ -100,48 +101,62 @@ export default async function AdminBookingsPage({ searchParams }: PageProps<"/ad
         {bookings.length === 0 ? (
           <EmptyState>No hay reservas con estos filtros.</EmptyState>
         ) : (
-          <ul className="divide-y divide-sand-200 overflow-hidden rounded-2xl border border-sand-200 bg-white">
-            {bookings.map((booking) => {
-              const paidCents = booking.booking_payments.reduce((sum, item) => sum + toCents(item.amount), 0);
-              return (
-                <li key={booking.id}>
-                  <Link
-                    href={`/admin/reservas/${booking.id}`}
-                    className="grid gap-x-6 gap-y-1 px-4 py-3 hover:bg-sand-50 md:grid-cols-[9rem_minmax(0,1fr)_minmax(0,1fr)_9rem]"
-                  >
-                    <span>
-                      <span className="block font-mono text-sm font-semibold">{booking.booking_code}</span>
-                      <StatusBadge status={booking.status} />
+          <BulkVouchers>
+            <ul className="divide-y divide-sand-200 overflow-hidden rounded-2xl border border-sand-200 bg-white">
+              {bookings.map((booking) => {
+                const paidCents = booking.booking_payments.reduce((sum, item) => sum + toCents(item.amount), 0);
+                return (
+                  <li key={booking.id} className="flex items-stretch">
+                    {/* Solo las confirmadas tienen voucher: las demás dejan el hueco vacío. */}
+                    <span className="flex w-10 shrink-0 items-start justify-center pt-4">
+                      {booking.status === "Confirmada" && (
+                        <input
+                          type="checkbox"
+                          name="id"
+                          value={booking.id}
+                          aria-label={`Marcar ${booking.booking_code} para descargar su voucher`}
+                          className="size-4 accent-terracotta-600"
+                        />
+                      )}
                     </span>
-                    <span className="min-w-0">
-                      <span className="block truncate font-medium">{booking.user_name}</span>
-                      <span className="block truncate text-sm text-stone-500">{booking.user_email}</span>
-                    </span>
-                    <span className="min-w-0 text-sm">
-                      <span className="block truncate">
-                        {booking.apartment_name || "Sin apartamento"}
-                        {booking.city_name && <span className="text-stone-500"> · {booking.city_name}</span>}
+                    <Link
+                      href={`/admin/reservas/${booking.id}`}
+                      className="grid min-w-0 flex-1 gap-x-6 gap-y-1 py-3 pr-4 hover:bg-sand-50 md:grid-cols-[9rem_minmax(0,1fr)_minmax(0,1fr)_9rem]"
+                    >
+                      <span>
+                        <span className="block font-mono text-sm font-semibold">{booking.booking_code}</span>
+                        <StatusBadge status={booking.status} />
                       </span>
-                      <span className="block text-stone-500">
-                        {formatDate(booking.check_in)} – {formatDate(booking.check_out)} · {booking.guests} huésp.
+                      <span className="min-w-0">
+                        <span className="block truncate font-medium">{booking.user_name}</span>
+                        <span className="block truncate text-sm text-stone-500">{booking.user_email}</span>
                       </span>
-                    </span>
-                    <span className="text-sm md:text-right">
-                      <span className="block">
-                        {booking.total_amount == null ? "Total sin definir" : formatEuros(booking.total_amount)}
+                      <span className="min-w-0 text-sm">
+                        <span className="block truncate">
+                          {booking.apartment_name || "Sin apartamento"}
+                          {booking.city_name && <span className="text-stone-500"> · {booking.city_name}</span>}
+                        </span>
+                        <span className="block text-stone-500">
+                          {formatDate(booking.check_in)} – {formatDate(booking.check_out)} · {booking.guests} huésp.
+                        </span>
                       </span>
-                      <span className="block text-stone-500">
-                        {paidCents > 0 ? `Pagado ${formatEuros(paidCents / 100)}` : "Sin pagos"}
+                      <span className="text-sm md:text-right">
+                        <span className="block">
+                          {booking.total_amount == null ? "Total sin definir" : formatEuros(booking.total_amount)}
+                        </span>
+                        <span className="block text-stone-500">
+                          {paidCents > 0 ? `Pagado ${formatEuros(paidCents / 100)}` : "Sin pagos"}
+                        </span>
+                        <span className="block text-xs text-stone-400">
+                          {booking.source === "web" ? "Web" : "Panel"} · {formatDateTime(booking.created_at)}
+                        </span>
                       </span>
-                      <span className="block text-xs text-stone-400">
-                        {booking.source === "web" ? "Web" : "Panel"} · {formatDateTime(booking.created_at)}
-                      </span>
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </BulkVouchers>
         )}
 
         {totalPages > 1 && (
