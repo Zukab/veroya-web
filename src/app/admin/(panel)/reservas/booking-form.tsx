@@ -42,6 +42,8 @@ export type ApartmentOption = {
   max_guests: number;
 };
 
+const OVERLAPS_SHOWN = 3;
+
 export type ConfirmedStay = {
   id: string;
   booking_code: string;
@@ -87,11 +89,16 @@ export function BookingForm({
             stay.check_out > checkIn,
         )
       : [];
+  // Solo los primeros localizadores: un apartamento con muchas unidades puede tener
+  // decenas de reservas cruzadas.
+  const shownOverlaps = overlaps
+    .slice(0, OVERLAPS_SHOWN)
+    .map((stay) => `${stay.booking_code} (${formatDate(stay.check_in)} – ${formatDate(stay.check_out)})`)
+    .join(", ");
+  const moreOverlaps = overlaps.length - OVERLAPS_SHOWN;
   const warnings = [
     overlaps.length > 0
-      ? `Este apartamento ya tiene ${overlaps.length === 1 ? "una reserva confirmada" : `${overlaps.length} reservas confirmadas`} en esas fechas: ${overlaps
-          .map((stay) => `${stay.booking_code} (${formatDate(stay.check_in)} – ${formatDate(stay.check_out)})`)
-          .join(", ")}. Se puede guardar igual si tienes otra unidad libre.`
+      ? `Este apartamento ya tiene ${overlaps.length === 1 ? "una reserva confirmada" : `${overlaps.length} reservas confirmadas`} en esas fechas: ${shownOverlaps}${moreOverlaps > 0 ? ` y ${moreOverlaps} más` : ""}. Se puede guardar igual si tienes otra unidad libre.`
       : null,
     apartment && nights > 0 && nights < apartment.min_nights
       ? `Este apartamento pide un mínimo de ${apartment.min_nights} noches (esta reserva tiene ${nights}).`

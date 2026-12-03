@@ -253,7 +253,8 @@ Panel de administración (`/admin`):
   - En el panel, `min_nights` y `max_guests` **solo se avisan** (no bloquean): el equipo
     puede hacer excepciones y registrar reservas pasadas. El formulario público sí los
     exige. El cruce con otra reserva confirmada del mismo apartamento también se avisa
-    (indica cuáles; `readConfirmedStays()`, las que salieron hace menos de un año).
+    (indica cuántas y los 3 primeros localizadores; `readConfirmedStays()`, las que salieron
+    hace menos de un año).
   - Total: al crear, si se deja vacío se usa precio × noches; el panel propone ese cálculo.
   - Error explicado: confirmada sin apartamento (`23514`).
   - Pagos: se registran (importe, fecha, forma, nota) o se borran; la ficha muestra total,
